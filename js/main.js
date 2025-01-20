@@ -514,11 +514,25 @@ document.addEventListener('alpine:init', () => {
                     sideMenu.classList.add('open');
                     blurOverlay.classList.add('active');
                     body.classList.add('no-scroll');
+                    
+                    // Add click event listener when menu opens
+                    document.addEventListener('click', this.handleOutsideClick);
                 } else {
                     sideMenu.classList.remove('open');
                     blurOverlay.classList.remove('active');
                     body.classList.remove('no-scroll');
+                    
+                    // Remove click event listener when menu closes
+                    document.removeEventListener('click', this.handleOutsideClick);
                 }
+            }
+        },
+        handleOutsideClick(event) {
+            const sideMenu = document.getElementById('side-menu');
+            // Check if click is outside the side menu
+            if (sideMenu && !sideMenu.contains(event.target) && 
+                !event.target.matches('#menu-button, #menu-button *')) {
+                Alpine.store('nav').toggle();
             }
         }
     });
