@@ -2197,14 +2197,13 @@ figure {
 
 /* Car Sliding Sections */
 .car-section {
-    height: 85vh;
+    min-height: 85vh;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 10%;
     overflow: hidden;
-    /* gap: 2rem; */
 }
 
 .car-section.reverse {
@@ -2215,13 +2214,12 @@ figure {
     width: 50%;
     display: flex;
     flex-direction: column;
-    /* gap: 1rem; */
     z-index: 2;
-    align-items: flex-start; /* Align items to the left by default */
+    align-items: flex-start;
 }
 
 .car-section.reverse .car-content {
-    align-items: flex-end; /* Align items to the right for reversed sections */
+    align-items: flex-end;
 }
 
 .car-content h2 {
@@ -2593,5 +2591,55 @@ figure {
 
     .overlay-buttons button {
         width: 100%;
+    }
+
+    /* Mobile car section styles */
+    .car-section {
+        flex-direction: column;
+        padding: 2rem 5%;
+        gap: 2rem;
+        justify-content: flex-start;
+    }
+
+    .car-section.reverse {
+        flex-direction: column;
+    }
+
+    .car-content {
+        width: 100%;
+        align-items: center;
+        text-align: center;
+        padding-top: 15vh;
+    }
+
+    .car-content .button-red {
+        width: fit-content;
+        width: 30vw;
+        font-size: 1rem;
+    }
+
+    .car-section.reverse .car-content {
+        align-items: center;
+    }
+
+    .car-content h2 {
+        font-size: 4rem;
+        text-align: center;
+    }
+
+    .car-section.reverse .car-content h2 {
+        text-align: center;
+    }
+
+    .car-image {
+        width: 100%;
+        margin-top: 2rem;
+    }
+
+    .car-image img {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        display: block;
     }
 }
