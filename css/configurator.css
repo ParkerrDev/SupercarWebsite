@@ -1,0 +1,161 @@
+.switch-button {
+  background: rgba(255, 255, 255, 0.336);
+  border-radius: 30px;
+  overflow: hidden;
+  width: 240px;
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: #000000;
+  position: relative;
+  padding-right: 0;
+  margin: 1rem;
+}
+.switch-button:before {
+  content: "Exterior";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
+  color: #000;
+}
+.switch-button:after {
+  content: "Interior";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  pointer-events: none;
+}
+.switch-button-checkbox {
+  cursor: pointer;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  z-index: 2;
+}
+.switch-button-checkbox:checked + .switch-button-label:before {
+  transform: translateX(120px);
+  transition: transform 200ms linear;
+}
+.switch-button-checkbox:not(:checked) + .switch-button-label:before {
+  transform: translateX(0);
+}
+.switch-button-checkbox + .switch-button-label {
+  position: relative;
+  padding: 15px 0;
+  display: block;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+  pointer-events: none;
+  width: 100%;
+}
+.switch-button-checkbox + .switch-button-label:before {
+  content: "";
+  background: #fff;
+  height: 100%;
+  width: 120px; /* Half the total width */
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 30px;
+  transition: transform 300ms ease;
+}
+
+/* .switch-button-checkbox + .switch-button-label .switch-button-label-span {
+  position: relative;
+} */
+
+.color-options {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.color-swatch {
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    transition: border-color 0.2s ease;
+}
+
+.color-swatch:hover {
+    border-color: #666;
+}
+
+input[type="radio"]:checked + .color-swatch {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #000;
+}
+
+/* Color definitions */
+.color-swatch.white { background-color: #ffffff; border-color: #e0e0e0; }
+.color-swatch.black { background-color: #000000; }
+.color-swatch.brown { background-color: #8B4513; }
+.color-swatch.red { background-color: #FF0000; }
+.color-swatch.blue { background-color: #0000FF; }
+.color-swatch.grey { background-color: #808080; }
+.color-swatch.silver { background-color: #C0C0C0; }
+
+/* Hide the actual radio input */
+.color-options input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* Add styles for the button container */
+.button-container {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.continue-btn {
+    width: auto;
+    min-width: 200px;
+}
+
+.preview-container {
+    width: 100%;
+    height: 300px; /* Reduced from 45vh to a fixed height */
+    border-radius: 1rem;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.2);
+    margin-bottom: 1rem;
+}
+
+#model-viewer {
+    /* width: 100%;
+    height: 100%; */
+    height: 15vh;
+    width: 75%;
+}
+
+/* #model-viewer canvas {
+    width: 100% !important;
+    height: 100% !important;
+} */
+
+/*# sourceMappingURL=configurator.css.map */

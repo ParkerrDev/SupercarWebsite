@@ -142,6 +142,284 @@ document.addEventListener('alpine:init', () => {
         }
     });
 
+    // Initialize configurator data
+    Alpine.data('configurator', () => ({
+        models: [
+            {
+                id: 'nemesis',
+                name: 'The Nemesis',
+                categories: [
+                    {
+                        id: 'interior',
+                        name: 'Interior',
+                        options: [
+                            {
+                                id: 'upholstery',
+                                name: 'Upholstery',
+                                type: 'color',
+                                values: ['white', 'brown', 'black']
+                            },
+                            {
+                                id: 'steering',
+                                name: 'Steering Wheel',
+                                type: 'material',
+                                values: ['leather', 'wood']
+                            }
+                        ]
+                    },
+                    {
+                        id: 'exterior',
+                        name: 'Exterior',
+                        options: [
+                            {
+                                id: 'paint',
+                                name: 'Paint',
+                                type: 'color',
+                                values: ['red', 'blue', 'black']
+                            },
+                            {
+                                id: 'wheels',
+                                name: 'Wheels',
+                                type: 'material',
+                                values: ['sport', 'luxury']
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'black-widow',
+                name: 'Black Widow',
+                categories: [
+                    {
+                        id: 'interior',
+                        name: 'Interior',
+                        options: [
+                            {
+                                id: 'upholstery',
+                                name: 'Upholstery',
+                                type: 'color',
+                                values: ['black', 'red', 'grey']
+                            },
+                            {
+                                id: 'steering',
+                                name: 'Steering Wheel',
+                                type: 'material',
+                                values: ['leather', 'carbon-fiber']
+                            }
+                        ]
+                    },
+                    {
+                        id: 'exterior',
+                        name: 'Exterior',
+                        options: [
+                            {
+                                id: 'paint',
+                                name: 'Paint',
+                                type: 'color',
+                                values: ['black', 'red', 'silver']
+                            },
+                            {
+                                id: 'wheels',
+                                name: 'Wheels',
+                                type: 'material',
+                                values: ['sport', 'track']
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        selectedModel: null,
+        selectedCategory: null,
+        selectedOption: null,
+        showInterior: true,
+        showSuccessOverlay: false,
+        configurations: {},
+        hasChanges: false,
+        categorySelections: {},
+        selectedConfiguration: {},
+
+        init() {
+            // Initialize configurations with default values
+            this.configurations = {};
+            this.models.forEach(model => {
+                this.configurations[model.id] = {};
+                // Pre-initialize option values
+                model.categories.forEach(category => {
+                    category.options.forEach(option => {
+                        this.configurations[model.id][option.id] = option.values[0];
+                    });
+                });
+            });
+
+            // Then load saved configurations
+            const saved = localStorage.getItem('carConfigurations');
+            if (saved) {
+                const savedConfig = JSON.parse(saved);
+                // Merge saved config with defaults
+                Object.keys(savedConfig).forEach(modelId => {
+                    if (this.configurations[modelId]) {
+                        this.configurations[modelId] = {
+                            ...this.configurations[modelId],
+                            ...savedConfig[modelId]
+                        };
+                    }
+                });
+            }
+
+            // Add watcher for view changes
+            this.$watch('showInterior', (value) => {
+                console.log('View changed to:', value ? 'interior' : 'exterior');
+            });
+
+            this.$watch('configurations', () => {
+                localStorage.setItem('carConfigurations', JSON.stringify(this.configurations));
+            }, { deep: true });
+
+            this.loadUIState();
+        },
+
+        loadUIState() {
+            const stored = localStorage.getItem('uiState');
+            if (!stored) return;
+            const parsed = JSON.parse(stored);
+            const foundModel = this.models.find(m => m.id === parsed.selectedModel);
+            if (foundModel) {
+                this.selectedModel = foundModel;
+                const foundCategory = foundModel.categories?.find(c => c.id === parsed.selectedCategory);
+                if (foundCategory) {
+                    this.selectedCategory = foundCategory;
+                    const foundOption = foundCategory.options?.find(o => o.id === parsed.selectedOption);
+                    if (foundOption) this.selectedOption = foundOption;
+                }
+            }
+            if (parsed?.categorySelections) {
+                this.categorySelections = parsed.categorySelections;
+            }
+            if (parsed?.selectedConfiguration) {
+                this.selectedConfiguration = parsed.selectedConfiguration;
+            }
+        },
+
+        persistUIState() {
+            localStorage.setItem('uiState', JSON.stringify({
+                selectedModel: this.selectedModel?.id,
+                selectedCategory: this.selectedCategory?.id,
+                selectedOption: this.selectedOption?.id,
+                categorySelections: this.categorySelections,
+                selectedConfiguration: this.selectedConfiguration
+            }));
+        },
+
+        initConfigurator() {
+            // Initialize configurations with an empty object for each model
+            this.configurations = {};
+            this.models.forEach(model => {
+                this.configurations[model.id] = {};
+                // Pre-initialize all possible options with default values
+                model.categories.forEach(category => {
+                    category.options.forEach(option => {
+                        this.configurations[model.id][option.id] = option.values[0];
+                    });
+                });
+            });
+
+            // Load saved configurations if they exist
+            const saved = localStorage.getItem('carConfigurations');
+            if (saved) {
+                const savedConfig = JSON.parse(saved);
+                // Merge saved configurations with defaults
+                Object.keys(savedConfig).forEach(modelId => {
+                    if (this.configurations[modelId]) {
+                        Object.assign(this.configurations[modelId], savedConfig[modelId]);
+                    }
+                });
+            }
+        },
+
+        selectModel(model) {
+            console.log('Selecting model:', model.name);
+            if (this.selectedModel?.id === model.id) {
+                this.selectedModel = null;
+            } else {
+                this.selectedModel = model;
+                // Reset view to exterior when switching models
+                this.showInterior = false;
+            }
+            this.selectedCategory = null;
+            this.selectedOption = null;
+            this.hasChanges = false;
+
+            // Force Alpine to recognize the change
+            this.$nextTick(() => {
+                console.log('Model selected:', this.selectedModel?.name);
+                console.log('View:', this.showInterior ? 'interior' : 'exterior');
+            });
+
+            this.persistUIState();
+        },
+
+        toggleCategory(category) {
+            console.log('Toggling category:', category.name);
+            this.selectedCategory = this.selectedCategory?.id === category.id ? null : category;
+            this.selectedOption = null;
+
+            const savedOptId = this.categorySelections[category.id];
+            if (savedOptId) {
+                const existingOpt = category.options.find(o => o.id === savedOptId);
+                if (existingOpt) this.selectedOption = existingOpt;
+            }
+
+            this.persistUIState();
+        },
+
+        selectOption(option) {
+            if (!this.selectedModel || !option) return;
+            
+            this.selectedOption = option;
+            
+            // Ensure the configuration object exists
+            if (!this.configurations[this.selectedModel.id]) {
+                this.configurations[this.selectedModel.id] = {};
+            }
+            
+            // Set hasChanges to true whenever an option is selected
+            this.hasChanges = true;
+
+            if (this.selectedCategory) {
+                this.categorySelections[this.selectedCategory.id] = option.id;
+            }
+
+            this.persistUIState();
+        },
+
+        handleOptionChange(value, optionId) {
+            if (!this.selectedModel || !optionId) return;
+            this.configurations[this.selectedModel.id][optionId] = value;
+            this.hasChanges = true;
+            this.selectedConfiguration[optionId] = value;
+            this.persistUIState();
+        },
+
+        getPreviewImage() {
+            if (!this.selectedModel) return '';
+            const view = this.showInterior ? 'interior' : 'exterior';
+            console.log('Current view:', view); // Debug log
+            return `imgs/${this.selectedModel.id}-${view}.webp`;
+        },
+
+        saveConfiguration() {
+            localStorage.setItem('carConfigurations', JSON.stringify(this.configurations));
+            this.showSuccessOverlay = true;
+            this.hasChanges = false;
+            // Auto-hide overlay after 3 seconds
+            setTimeout(() => {
+                this.showSuccessOverlay = false;
+            }, 3000);
+        }
+    }));
+
     // Initialize Alpine data and stores
     Alpine.data('mainData', () => ({
         init() {

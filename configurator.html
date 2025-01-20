@@ -11,12 +11,15 @@
     <script defer src="js/main.js"></script>
     <script defer src="js/alpine.js"></script>
 
-    <!-- <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/configurator.css">
-    <link rel="stylesheet" href="css/configurator.css.map"> -->
+    <link rel="stylesheet" href="css/configurator.css.map">
+    <script src="js/three.min.js"></script>
+    <script src="js/OrbitControls.js"></script>
+    <script src="js/GLTFLoader.js"></script>
+    <script src="js/modelViewer.js" defer></script>
 </head>
 
-<body id="configurator" x-data="{ showOverlay: false }">
+<body id="configurator" x-data="configurator" x-init="initConfigurator">
     <header>
         <template x-data x-include="templates/side-menu.html"></template>
         <template x-data x-include="templates/nav.html"></template>
@@ -24,147 +27,142 @@
     </header>
 
     <main>
-        <div class="configurator-container" x-data="{ activeItem: null }">
-            <!-- <h1 id="configurator-title">Configurator</h1> -->
-
+        <div class="configurator-container">
             <div class="configurator-content">
-                <ul class="expandable-list" x-data="{
-                        activeItems: new Set(),
-                        activeModel: null,
-                        toggleItem(item) {
-                            if (this.activeItems.has(item)) {
-                                this.activeItems.delete(item);
-                            } else {
-                                this.activeItems.add(item);
-                            }
-                        },
-                        selectModel(model) {
-                            this.activeModel = this.activeModel === model ? null : model;
-                            this.activeItems.clear();
-                        }
-                    }">
+                <!-- Models List -->
+                <ul class="expandable-list">
                     <h3>Models</h3>
-                    <li class="list-item">
-                        <div class="item-header" @click="selectModel('nemesis')"
-                            :class="{ 'expanded': activeModel === 'nemesis' }">
-                            The Nemesis
-                        </div>
-                        <ul class="sub-list" x-show="activeModel === 'nemesis'">
-                            <li class="list-item">
-                                <div class="item-header" @click.stop="toggleItem('nemesis-interior')"
-                                    :class="{ 'expanded': activeItems.has('nemesis-interior') }">
-                                    Interior
-                                </div>
-                                <ul class="sub-list" x-show="activeItems.has('nemesis-interior')">
-                                    <li>Upholstery</li>
-                                    <li>Steering Wheel</li>
-                                </ul>
-                            </li>
-                            <li class="list-item">
-                                <div class="item-header" @click.stop="toggleItem('nemesis-exterior')"
-                                    :class="{ 'expanded': activeItems.has('nemesis-exterior') }">
-                                    Exterior
-                                </div>
-                                <ul class="sub-list" x-show="activeItems.has('nemesis-exterior')">
-                                    <li>Paint</li>
-                                    <li>Wheels</li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="list-item">
-                        <div class="item-header" @click="selectModel('black-widow')"
-                            :class="{ 'expanded': activeModel === 'black-widow' }">
-                            Black Widow
-                        </div>
-                        <ul class="sub-list" x-show="activeModel === 'black-widow'">
-                            <li class="list-item">
-                                <div class="item-header" @click.stop="toggleItem('black-widow-interior')"
-                                    :class="{ 'expanded': activeItems.has('black-widow-interior') }">
-                                    Interior
-                                </div>
-                                <ul class="sub-list" x-show="activeItems.has('black-widow-interior')">
-                                    <li>Upholstery</li>
-                                    <li>Steering Wheel</li>
-                                </ul>
-                            </li>
-                            <li class="list-item">
-                                <div class="item-header" @click.stop="toggleItem('black-widow-exterior')"
-                                    :class="{ 'expanded': activeItems.has('black-widow-exterior') }">
-                                    Exterior
-                                </div>
-                                <ul class="sub-list" x-show="activeItems.has('black-widow-exterior')">
-                                    <li>Paint</li>
-                                    <li>Wheels</li>
-                                </ul>
-                            </li>
-                        </ul>
-                    </li>
-
+                    <template x-for="model in models" :key="model.id">
+                        <li class="list-item" :class="{ 'active': selectedModel?.id === model.id }">
+                            <div class="item-header" 
+                                 @click="selectModel(model)"
+                                 :class="{ 'expanded': selectedModel?.id === model.id }">
+                                <span x-text="model.name"></span>
+                            </div>
+                            <ul class="sub-list" x-show="selectedModel?.id === model.id" x-transition>
+                                <template x-for="category in model.categories" :key="category.id">
+                                    <li class="list-item">
+                                        <div class="item-header"
+                                             @click.stop="toggleCategory(category)"
+                                             :class="{ 'expanded': selectedCategory?.id === category.id }">
+                                            <span x-text="category.name"></span>
+                                        </div>
+                                        <ul class="sub-list" 
+                                            x-show="selectedCategory?.id === category.id" 
+                                            x-transition>
+                                            <template x-for="option in category.options" :key="option.id">
+                                                <li @click="selectOption(option)"
+                                                    :class="{ 'selected': selectedOption?.id === option.id }"
+                                                    x-text="option.name"></li>
+                                            </template>
+                                        </ul>
+                                    </li>
+                                </template>
+                            </ul>
+                        </li>
+                    </template>
                 </ul>
 
-                <div id="customization-panel">
-                    <h2>The Nemesis</h2>
+                <!-- Customization Panel -->
+                <div id="customization-panel" 
+                     x-bind:style="selectedModel ? 'display: block' : 'display: none'"
+                     class="panel">
+                    <h2 x-text="selectedModel?.name || ''"></h2>
                     <div class="customization-content">
-                        <form id="customization-form">
-                            <h3>Upholstery</h3>
-                            <div class="option-group">
-                                <h4>Color</h4>
-                                <div class="color-options">
-                                    <input type="radio" id="white" name="color" value="white">
-                                    <label for="white" class="color-swatch white"></label>
-
-                                    <input type="radio" id="brown" name="color" value="brown">
-                                    <label for="brown" class="color-swatch brown"></label>
-
-                                    <input type="radio" id="black" name="color" value="black">
-                                    <label for="black" class="color-swatch black"></label>
+                        <!-- Configuration Form -->
+                        <form id="customization-form" 
+                              x-bind:style="selectedOption ? 'display: block' : 'display: none'"
+                              @submit.prevent="saveConfiguration">
+                            <h3 x-text="selectedOption?.name"></h3>
+                            <template x-if="selectedOption?.type === 'color'">
+                                <div class="option-group">
+                                    <h4>Color</h4>
+                                    <div class="color-options">
+                                        <template x-for="color in selectedOption.values" :key="color">
+                                            <div>
+                                                <input type="radio" 
+                                                       :id="color"
+                                                       :name="selectedOption.id"
+                                                       :value="color"
+                                                       :checked="selectedConfiguration[selectedOption.id] === color"
+                                                       @change="handleOptionChange(color, selectedOption.id)">
+                                                <label :for="color" 
+                                                       class="color-swatch"
+                                                       :class="[color, { 'selected': selectedConfiguration[selectedOption.id] === color }]"></label>
+                                            </div>
+                                        </template>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div class="option-group">
-                                <h4>Material</h4>
-                                <div class="material-options">
-                                    <input type="radio" id="leather" name="material" value="leather">
-                                    <label for="leather" class="material-option">Leather</label>
-
-                                    <input type="radio" id="nylon" name="material" value="nylon">
-                                    <label for="nylon" class="material-option">Nylon</label>
+                            </template>
+                            <template x-if="selectedOption?.type === 'material'">
+                                <div class="option-group">
+                                    <h4>Material</h4>
+                                    <div class="material-options">
+                                        <template x-for="material in selectedOption.values" :key="material">
+                                            <div>
+                                                <input type="radio"
+                                                       :id="material"
+                                                       :name="selectedOption.id"
+                                                       :value="material"
+                                                       :checked="selectedConfiguration[selectedOption.id] === material"
+                                                       @change="handleOptionChange(material, selectedOption.id)">
+                                                <label :for="material" 
+                                                       class="material-option"
+                                                       :class="{ 'selected': selectedConfiguration[selectedOption.id] === material }"
+                                                       x-text="material"></label>
+                                            </div>
+                                        </template>
+                                    </div>
                                 </div>
-                            </div>
+                            </template>
                         </form>
-                        <div class="car-preview">
+
+                        <!-- Preview Panel -->
+                        <div class="car-preview"
+                             x-bind:style="selectedModel ? 'display: block' : 'display: none'">
                             <h3>Preview</h3>
-                            <img src="imgs/nemesis-interior-1.5k.webp" class="preview-image">
+                            <div id="model-viewer" class="preview-container"></div>
                             <div class="switch-button">
-                                <input class="switch-button-checkbox" type="checkbox">
-                                <label class="switch-button-label" for=""><span
-                                        class="switch-button-label-span">Interior</span></label>
+                                <input class="switch-button-checkbox" 
+                                       type="checkbox"
+                                       :checked="!showInterior"
+                                       @change="showInterior = !$event.target.checked">
+                                <label class="switch-button-label">
+                                    <div class="switch-button-background"></div>
+                                </label>
                             </div>
                         </div>
                     </div>
 
-                    <button class="button-red continue-btn" @click="showOverlay = true" type="button">
-                        <div class="inner">
-                            <span>Save Configuration</span>
-                        </div>
-                        <div class="blob"></div>
-                        <div class="fakeblob"></div>
-                    </button>
+                    <!-- Wrap the button in a container -->
+                    <div class="button-container">
+                        <button class="button-red continue-btn" 
+                                @click="saveConfiguration"
+                                type="button"
+                                x-show="hasChanges">
+                            <div class="inner">
+                                <span>Save Configuration</span>
+                            </div>
+                            <div class="blob"></div>
+                            <div class="fakeblob"></div>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Add the overlay -->
-    <div class="overlay" x-show="showOverlay" x-transition.opacity @keyup.escape.window="showOverlay = false"
-        style="display: none;">
+    <!-- Success Overlay -->
+    <div class="overlay" 
+         x-show="showSuccessOverlay" 
+         x-transition.opacity 
+         @keyup.escape.window="showSuccessOverlay = false"
+         style="display: none;">
         <div class="overlay-content">
             <h2>Configuration Saved</h2>
             <p>Your vehicle configuration has been saved successfully.</p>
             <div class="overlay-buttons">
-                <button class="full-button" @click="showOverlay = false">
+                <button class="full-button" @click="showSuccessOverlay = false">
                     <div class="inner">
                         <span>Close</span>
                     </div>
@@ -177,256 +175,5 @@
             </div>
         </div>
     </div>
-
-    <script>
-        document.querySelectorAll('.configurator-content .item-header').forEach(header => {
-            header.addEventListener('click', (e) => {
-                e.stopPropagation();
-
-                // Toggle arrow
-                header.classList.toggle('expanded');
-
-                // Toggle submenu
-                const subList = header.nextElementSibling;
-                if (subList && subList.classList.contains('sub-list')) {
-                    subList.classList.toggle('expanded');
-                }
-
-                // Handle customization panel visibility
-                const listItem = header.closest('.list-item');
-                if (listItem && listItem.parentElement.classList.contains('expandable-list')) {
-                    const customizationPanel = document.getElementById('customization-panel');
-                    if (customizationPanel) {
-                        customizationPanel.style.display = header.classList.contains('expanded') ? 'block' : 'none';
-                    }
-                }
-            });
-        });
-    </script>
-
-    <script>
-        document.querySelectorAll('.item-header').forEach(header => {
-            header.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const listItem = header.closest('.list-item');
-                const isTopLevel = listItem.parentElement.classList.contains('expandable-list');
-
-                // Handle top-level items
-                if (isTopLevel) {
-                    // Close other top-level items
-                    document.querySelectorAll('.expandable-list > .list-item').forEach(item => {
-                        if (item !== listItem) {
-                            item.classList.remove('active');
-                            const itemHeader = item.querySelector('.item-header');
-                            if (itemHeader) itemHeader.classList.remove('expanded');
-                            const subList = item.querySelector('.sub-list');
-                            if (subList) {
-                                subList.classList.remove('expanded');
-                                subList.style.display = 'none';
-                            }
-                        }
-                    });
-
-                    // Toggle current item
-                    listItem.classList.toggle('active');
-                    const customizationPanel = document.getElementById('customization-panel');
-                    if (listItem.classList.contains('active')) {
-                        customizationPanel.classList.add('active');
-                        customizationPanel.style.display = 'block';
-                        header.classList.remove('expanded');
-                        // Update panel title with top-level item name
-                        document.querySelector('#customization-panel h2').textContent = header.textContent;
-                        // Hide the form when top-level item is clicked
-                        document.getElementById('customization-form').style.display = 'none';
-                    } else {
-                        customizationPanel.classList.remove('active');
-                        customizationPanel.style.display = 'none';
-                        header.classList.add('expanded');
-                    }
-                }
-
-                // Handle sub-items
-                const subList = header.nextElementSibling;
-                if (subList) {
-                    header.classList.toggle('expanded');
-                    subList.classList.toggle('expanded');
-                    subList.style.display = subList.classList.contains('expanded') ? 'block' : 'none';
-                }
-            });
-        });
-
-        // Add click handlers for lowest level items
-        document.querySelectorAll('.sub-list li:not(.list-item)').forEach(item => {
-            item.addEventListener('click', () => {
-                // Remove selected class from all items
-                document.querySelectorAll('.sub-list li').forEach(i => {
-                    i.classList.remove('selected');
-                });
-
-                // Add selected class to clicked item
-                item.classList.add('selected');
-
-                // Update customization panel title to reflect selection
-                const parentHeader = item.closest('.list-item').querySelector('.item-header').textContent;
-                const itemType = item.textContent;
-                document.querySelector('#customization-panel h3').textContent =
-                    `${parentHeader} - ${itemType}`;
-
-                // Show the form when a low-level item is clicked
-                document.getElementById('customization-form').style.display = 'block';
-            });
-        });
-
-        // Initially hide the customization form
-        document.getElementById('customization-form').style.display = 'none';
-    </script>
-
-    <script>
-        // Define form content for each low-level item
-        const formTemplates = {
-            'Upholstery': `
-                <h3>Upholstery</h3>
-                <div class="option-group">
-                    <h4>Color</h4>
-                    <div class="color-options">
-                        <!-- Color options -->
-                        <input type="radio" id="upholstery-white" name="upholstery-color" value="white">
-                        <label for="upholstery-white" class="color-swatch white"></label>
-
-                        <input type="radio" id="upholstery-brown" name="upholstery-color" value="brown">
-                        <label for="upholstery-brown" class="color-swatch brown"></label>
-
-                        <input type="radio" id="upholstery-black" name="upholstery-color" value="black">
-                        <label for="upholstery-black" class="color-swatch black"></label>
-                    </div>
-                </div>
-                <div class="option-group">
-                    <h4>Material</h4>
-                    <div class="material-options">
-                        <!-- Material options -->
-                        <input type="radio" id="upholstery-leather" name="upholstery-material" value="leather">
-                        <label for="upholstery-leather" class="material-option">Leather</label>
-
-                        <input type="radio" id="upholstery-nylon" name="upholstery-material" value="nylon">
-                        <label for="upholstery-nylon" class="material-option">Nylon</label>
-                    </div>
-                </div>
-            `,
-            'Steering Wheel': `
-                <h3>Steering Wheel</h3>
-                <div class="option-group">
-                    <h4>Material</h4>
-                    <div class="material-options">
-                        <!-- Material options -->
-                        <input type="radio" id="steering-leather" name="steering-material" value="leather">
-                        <label for="steering-leather" class="material-option">Leather</label>
-
-                        <input type="radio" id="steering-wood" name="steering-material" value="wood">
-                        <label for="steering-wood" class="material-option">Wood</label>
-                    </div>
-                </div>
-                <div class="option-group">
-                    <h4>Color</h4>
-                    <div class="color-options">
-                        <!-- Color options -->
-                        <input type="radio" id="steering-black" name="steering-color" value="black">
-                        <label for="steering-black" class="color-swatch black"></label>
-
-                        <input type="radio" id="steering-brown" name="steering-color" value="brown">
-                        <label for="steering-brown" class="color-swatch brown"></label>
-                    </div>
-                </div>
-            `,
-            'Paint': `
-                <h3>Paint</h3>
-                <div class="option-group">
-                    <h4>Color</h4>
-                    <div class="color-options">
-                        <input type="radio" id="paint-red" name="paint-color" value="red">
-                        <label for="paint-red" class="color-swatch red"></label>
-
-                        <input type="radio" id="paint-blue" name="paint-color" value="blue">
-                        <label for="paint-blue" class="color-swatch blue"></label>
-
-                        <input type="radio" id="paint-black" name="paint-color" value="black">
-                        <label for="paint-black" class="color-swatch black"></label>
-                    </div>
-                </div>
-                <div class="option-group">
-                    <h4>Finish</h4>
-                    <div class="material-options">
-                        <input type="radio" id="matte" name="paint-finish" value="matte">
-                        <label for="matte" class="material-option">Matte</label>
-
-                        <input type="radio" id="gloss" name="paint-finish" value="gloss">
-                        <label for="gloss" class="material-option">Gloss</label>
-                    </div>
-                </div>
-            `,
-            'Wheels': `
-                <h3>Wheels</h3>
-                <div class="option-group">
-                    <h4>Style</h4>
-                    <div class="material-options">
-                        <input type="radio" id="sport" name="wheel-style" value="sport">
-                        <label for="sport" class="material-option">Sport</label>
-
-                        <input type="radio" id="luxury" name="wheel-style" value="luxury">
-                        <label for="luxury" class="material-option">Luxury</label>
-                    </div>
-                </div>
-                <div class="option-group">
-                    <h4>Size</h4>
-                    <div class="material-options">
-                        <input type="radio" id="19inch" name="wheel-size" value="19">
-                        <label for="19inch" class="material-option">19"</label>
-
-                        <input type="radio" id="20inch" name="wheel-size" value="20">
-                        <label for="20inch" class="material-option">20"</label>
-                    </div>
-                </div>
-            `
-        };
-
-        // Object to store selected options
-        const selectedOptions = {};
-
-        document.querySelectorAll('.sub-list li:not(.list-item)').forEach(item => {
-            item.addEventListener('click', () => {
-
-                // Load corresponding form content
-                const itemType = item.textContent.trim();
-                const form = document.getElementById('customization-form');
-                form.innerHTML = formTemplates[itemType] || '<p>No options available for this item.</p>';
-
-                // Show the form
-                form.style.display = 'block';
-
-                // Add event listeners to form inputs to update selectedOptions
-                form.querySelectorAll('input').forEach(input => {
-                    input.addEventListener('change', () => {
-                        const model = document.querySelector('#customization-panel h2').textContent.trim();
-                        if (!selectedOptions[model]) selectedOptions[model] = {};
-                        if (!selectedOptions[model][itemType]) selectedOptions[model][itemType] = {};
-                        selectedOptions[model][itemType][input.name] = input.value;
-                    });
-                });
-            });
-        });
-
-        // Handle form submission
-        const button = document.querySelector('#customization-panel button[type="submit"]');
-        if (button) {
-            button.addEventListener('click', (e) => {
-                e.preventDefault();
-                console.log('Selected Options:', selectedOptions);
-            });
-        }
-    </script>
-
-    <!-- <footer>
-        <template x-data x-include="templates/footer.html"></template>
-    </footer> -->
 </body>
-
 </html>

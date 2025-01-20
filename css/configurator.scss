@@ -1,5 +1,5 @@
 .switch-button {
-    background: rgba(255, 255, 255, 0.56);
+    background: rgba(255, 255, 255, 0.336);
     border-radius: 30px;
     overflow: hidden;
     width: 240px;
@@ -47,6 +47,7 @@
         display: block;
         user-select: none;
         pointer-events: none;
+        width: 100%;
   
         &:before {
           content: "";

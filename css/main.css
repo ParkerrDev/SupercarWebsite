@@ -122,18 +122,18 @@ body#configurator main {
     padding: 1rem;
     border-radius: 2rem;
     color: white;
-    min-width: 25%;
-    max-width: 55%;
+    max-width: 75vw;
     margin: 0;
     margin-bottom: 2vh;
 }
 
 #customization-panel .button-red {
     max-width: 20vw;
+    padding: 0.75em;
 }
 
 #configurator #customization-panel h4 {
-    padding-left: 4rem;
+    padding-left: 1rem;
     text-align: left;
 }
 
@@ -1365,6 +1365,7 @@ input[type="radio"]:checked+.material-option {
 #customization-form {
     border: 1px solid white;
     border-radius: 2rem;
+    padding: 1rem;
 }
 
 #customization-panel {
@@ -1452,6 +1453,11 @@ footer {
 
 footer a {
     color: white;
+}
+
+footer a:hover {
+    opacity: 0.5;
+    transition: opacity 200ms ease;
 }
 
 #login footer {
@@ -1642,8 +1648,9 @@ body.no-scroll {
 .side-menu {
     align-items: center;
     background-color: #000000;
-    border: 1px solid gray;
-    border-left: none;
+    /* border: 1px solid gray; */
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+    /* border-left: none; */
     border-radius: 0 40px 40px 0;
     display: flex;
     flex-direction: column;
