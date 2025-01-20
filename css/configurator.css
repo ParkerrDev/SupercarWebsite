@@ -78,10 +78,6 @@
   transition: transform 300ms ease;
 }
 
-/* .switch-button-checkbox + .switch-button-label .switch-button-label-span {
-  position: relative;
-} */
-
 .color-options {
     display: flex;
     gap: 1rem;
@@ -139,7 +135,7 @@ input[type="radio"]:checked + .color-swatch {
 
 .preview-container {
     width: 100%;
-    height: 300px; /* Reduced from 45vh to a fixed height */
+    height: 300px;
     border-radius: 1rem;
     overflow: hidden;
     background: rgba(0, 0, 0, 0.2);
@@ -147,15 +143,102 @@ input[type="radio"]:checked + .color-swatch {
 }
 
 #model-viewer {
-    /* width: 100%;
-    height: 100%; */
     height: 15vh;
     width: 75%;
 }
 
-/* #model-viewer canvas {
-    width: 100% !important;
-    height: 100% !important;
-} */
+/* Mobile Responsiveness */
+@media screen and (max-width: 768px) {
+    .configurator-content {
+        flex-direction: column;
+    }
 
-/*# sourceMappingURL=configurator.css.map */
+    .configurator-container {
+        padding: 1rem;
+    }
+
+    .expandable-list {
+        width: 100%;
+        margin-bottom: 2rem;
+    }
+
+    .car-preview {
+        width: 100%;
+        max-width: 100%;
+        margin-top: 2rem;
+    }
+
+    .preview-container {
+        height: 200px;
+    }
+
+    .customization-content {
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    #customization-form {
+        width: 100%;
+    }
+
+    .color-options, .material-options {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .color-swatch {
+        width: 50px;
+        height: 50px;
+    }
+
+    .material-option {
+        padding: 1rem 1.5rem;
+        font-size: 1.2rem;
+    }
+
+    .switch-button {
+        margin: 1rem auto;
+    }
+
+    .button-container {
+        position: relative;
+        width: 100%;
+        padding: 1rem;
+        margin-top: 2rem;
+        margin-bottom: 2rem;
+        background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+        z-index: 2;
+    }
+
+    .continue-btn {
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+    }
+
+    /* Make touch targets larger */
+    .item-header {
+        padding: 15px;
+        font-size: 1.2rem;
+    }
+
+    .sub-list li {
+        padding: 12px;
+    }
+
+    .button-container {
+        position: relative;
+        width: 100%;
+        padding: 1rem;
+        margin-top: 2rem;
+        margin-bottom: 2rem;
+        background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+        z-index: 2;
+    }
+
+    .continue-btn {
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+    }
+}

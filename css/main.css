@@ -129,6 +129,7 @@ body#configurator main {
 
 #customization-panel .button-red {
     max-width: 20vw;
+    padding: 1rem;
 }
 
 #configurator #customization-panel h4 {
@@ -2656,6 +2657,44 @@ figure {
     }
 
     .cart-side-menu {
+        width: 100%;
+    }
+
+    /* Configurator specific mobile styles */
+    #configurator main {
+        margin-top: 10vh;
+        padding: 1rem;
+    }
+
+    .configurator-container {
+        width: 100%;
+    }
+
+    #customization-panel {
+        padding: 0.5rem;
+    }
+
+    #customization-panel h3 {
+        font-size: 24px;
+        padding: 0.5rem;
+    }
+
+    #customization-panel h4 {
+        font-size: 20px;
+        padding: 0.5rem;
+    }
+
+    .overlay-content {
+        margin: 1rem;
+        max-width: calc(100% - 2rem);
+    }
+
+    .overlay-buttons {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .overlay-buttons button {
         width: 100%;
     }
 }
