@@ -77,6 +77,54 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeButtonAnimations();
 });
 
+// Car sliding animation
+document.addEventListener('DOMContentLoaded', function() {
+    const carSections = document.querySelectorAll('.car-section');
+    
+    function handleScroll() {
+        carSections.forEach(section => {
+            const rect = section.getBoundingClientRect();
+            const carImage = section.querySelector('.car-image');
+            const isReverse = section.classList.contains('reverse');
+            
+            // Calculate scroll progress
+            const viewportHeight = window.innerHeight;
+            const scrollPercentage = 1 - (rect.top / viewportHeight);
+            
+            if (scrollPercentage >= 0 && scrollPercentage <= 1) {
+                // Calculate slide position
+                let translateX;
+                if (isReverse) {
+                    // Black Widow: slides right
+                    translateX = -100 + (scrollPercentage * 100);
+                } else {
+                    // Nemesis: slides left
+                    translateX = 100 - (scrollPercentage * 100);
+                }
+                
+                carImage.style.transform = `translateX(${translateX}%)`;
+                carImage.style.opacity = Math.min(1, scrollPercentage * 2);
+                carImage.style.transition = 'transform 0.1s ease-out, opacity 0.1s ease-out';
+            }
+        });
+    }
+
+    // Add scroll event listener with throttling
+    let ticking = false;
+    window.addEventListener('scroll', function() {
+        if (!ticking) {
+            window.requestAnimationFrame(function() {
+                handleScroll();
+                ticking = false;
+            });
+            ticking = true;
+        }
+    });
+
+    // Initial check
+    handleScroll();
+});
+
 // Wait for Alpine to initialize
 document.addEventListener('alpine:init', () => {
     // Initialize cart store globally

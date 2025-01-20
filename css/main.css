@@ -507,155 +507,6 @@ body:not(#home):not(#login):not(#support):not(#configurator):not(#contact) main 
     animation: fade_move_down 2s ease-in-out infinite;
 }
 
-#diagnol-row-flipped {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    font-size: 24px;
-    position: relative;
-    overflow: hidden;
-    height: 50vh;
-}
-
-#diagnol-row-flipped h2 {
-    color: #FFF;
-    font-family: "Julius Sans One";
-    font-size: 128px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 1;
-    text-shadow: 0px 10px 33.5px #000;
-    max-width: 10vw;
-    text-align: center;
-    left: 78%;
-    top: -107%;
-    position: relative;
-    justify-content: center;
-    align-items: center;
-    display: flex;
-}
-
-#diagnol-row-flipped button {
-    position: relative;
-    top: -30%;
-    left: -6%;
-    max-height: 6vh;
-    max-width: 20vw;
-}
-
-#diagnol-row-flipped::before {
-    content: '';
-    position: relative;
-    top: 0;
-    left: 50%;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    outline: 1px solid white;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-}
-
-#diagnol-row-flipped::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -30%;
-    width: 100%;
-    height: 100%;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-image: url(../imgs/blackwidow-front.webp);
-    z-index: -1;
-    clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
-}
-
-#diagnol-row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    font-size: 24px;
-    position: relative;
-    overflow: hidden;
-    height: 50vh;
-    margin-top: 3vh;
-    margin-bottom: 3vh;
-}
-
-#diagnol-row h2 {
-    color: #FFF;
-    font-family: "Julius Sans One";
-    font-size: 128px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 1;
-    text-shadow: 0px 10px 33.5px #000;
-    max-width: 10vw;
-    text-align: center;
-    left: 12%;
-    top: -15%;
-    position: relative;
-    justify-content: center;
-    align-items: center;
-    display: flex;
-}
-
-#diagnol-row button {
-    position: relative;
-    top: 75%;
-    left: -73%;
-    max-height: 6vh;
-    max-width: 20vw;
-}
-
-#diagnol-row::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-}
-
-#diagnol-row::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 30%;
-    width: 80%;
-    height: 100%;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-image: url(../imgs/nemesis-side-upscaled.webp);
-    z-index: -1;
-    outline: 10px solid white;
-    clip-path: polygon(25% 0, 100% 0, 100% 100%, 0 100%);
-}
-
-#diagnol-row article {
-    width: 50%;
-    margin: 0;
-    border: none;
-    position: relative;
-    height: 100%;
-    padding: 2rem;
-    z-index: 3;
-}
-
-#diagnol-row article p {
-    position: relative;
-    z-index: 4;
-    padding: 0.5rem;
-    margin: 0;
-    width: 90%;
-    color: white;
-    text-shadow: #000 0px 0px 10px;
-}
-
 .hero {
     align-items: center;
     background-attachment: fixed;
@@ -1955,7 +1806,7 @@ ul.expandable-list>li>ul.sub-list>li>a {
     padding: 0.5rem;
 }
 
-.close-cart:hover {
+close-cart:hover {
     opacity: 0.8;
 }
 
@@ -2344,6 +2195,65 @@ figure {
     transform: translate3d(0, 0, -100px);
 }
 
+/* Car Sliding Sections */
+.car-section {
+    height: 85vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10%;
+    overflow: hidden;
+    /* gap: 2rem; */
+}
+
+.car-section.reverse {
+    flex-direction: row-reverse;
+}
+
+.car-content {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    /* gap: 1rem; */
+    z-index: 2;
+    align-items: flex-start; /* Align items to the left by default */
+}
+
+.car-section.reverse .car-content {
+    align-items: flex-end; /* Align items to the right for reversed sections */
+}
+
+.car-content h2 {
+    font-size: 6rem;
+    margin: 0;
+    text-align: left;
+    background: linear-gradient(hsl(0 0% 98%) 30%, hsl(0 0% 30%));
+    color: transparent;
+    background-clip: text;
+}
+
+.car-section.reverse .car-content h2 {
+    text-align: right;
+}
+
+.car-content .button-red {
+    width: fit-content;
+    min-width: 15vw;
+    font-size: 1rem;
+}
+
+.car-image {
+    width: 100%;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: transform 0.5s ease-out, opacity 0.5s ease-out;
+}
+
+.car-section.reverse .car-image {
+    transform: translateX(-100%);
+}
+
 /* 7. Animations & Keyframes */
 @keyframes slideDown {
     from {
@@ -2522,19 +2432,6 @@ figure {
         left: 0;
         top: -10vh;
         line-height: 2rem;
-    }
-
-    #diagnol-row {
-        height: auto;
-    }
-
-    #diagnol-row article {
-        width: 100%;
-        padding: 1rem;
-    }
-
-    #diagnol-row::after {
-        display: none;
     }
 
     .button-container {
