@@ -1208,7 +1208,7 @@ input[type="radio"]:checked+.material-option {
 .item-header {
     cursor: pointer;
     padding: 10px;
-    font-size: 2.5em;
+    font-size: 2.5rem;
 }
 
 .item-header:hover {
@@ -1459,7 +1459,7 @@ body.no-scroll {
 
 .side-menu .sub-list {
     padding: 0;
-    padding-left: 2rem;
+    padding-left: 1rem;
     position: relative;
     overflow: hidden;
     transition: max-height 0.3s ease-out;
@@ -2511,14 +2511,72 @@ figure {
         flex-direction: column;
     }
 
+    #mobile-primary-navigation a:not(.sub-list a) {
+        font-size: 2.5rem;
+        padding: 10px 25px;
+        color: white;
+        text-decoration: none;
+    }
+
     #mobile-primary-navigation .list-item {
         margin: 0;
         padding: 0;
     }
 
-    #mobile-primary-navigation .list-item .item-header {
-        margin: 0;
+    #mobile-primary-navigation .item-header {
+        font-size: 2.5rem;
+        padding: 10px;
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    #mobile-primary-navigation .item-header::before {
+        content: '';
+        display: inline-block;
+        width: 15px;
+        height: 15px;
+        border-right: 2px solid white;
+        border-bottom: 2px solid white;
+        margin-right: 10px;
+        transform: rotate(-45deg);
+        transition: transform 0.3s ease;
+    }
+
+    #mobile-primary-navigation .item-header.expanded::before {
+        transform: rotate(45deg);
+    }
+
+    #mobile-primary-navigation .sub-list {
+        background: rgba(200, 200, 255, 0.06);
+        border-radius: 1rem;
+        padding: 1rem;
+        transition: max-height 0.3s ease-out;
+    }
+
+    #mobile-primary-navigation .sub-list li {
+        list-style: none;
         padding: 0;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    #mobile-primary-navigation .sub-list li:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    #mobile-primary-navigation .sub-list a {
+        font-size: 2rem;
+        color: white;
+        text-decoration: none;
+        display: block;
+        padding: 10px 25px;
+    }
+
+    #mobile-primary-navigation .sub-list.expanded {
+        display: block;
+        animation: slideDown 0.3s ease-out;
     }
 
     .side-menu.open {
@@ -2530,7 +2588,7 @@ figure {
     }
 
     .side-menu a {
-        font-size: 32px;
+        font-size: 2.5rem;
         padding: 10px 25px;
     }
 
@@ -2614,7 +2672,7 @@ figure {
 
     .car-content .button-red {
         width: fit-content;
-        width: 30vw;
+        width: 50vw;
         font-size: 1rem;
     }
 
